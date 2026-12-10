@@ -1,0 +1,7 @@
+definition,design,cases_with_windows,windows,hypotension_pos_windows,hypotension_pos_cases,hypotension_prevalence_%,hypotension_gate,desaturation_pos_windows,desaturation_pos_cases,desaturation_prevalence_%,desaturation_gate
+desat<90_10s,B,543,91215,5861,346,6.43,True,487,62,0.53,True
+desat<92_10s,B,543,91067,5841,346,6.41,True,731,83,0.8,True
+desat<92_30s,B,543,91236,5862,346,6.43,True,284,37,0.31,True
+main,A,543,96496,10126,350,10.49,True,319,32,0.33,True
+main,B,543,91317,5870,346,6.43,True,213,31,0.23,True
+slot2=MAP<55_60s,B,543,91440,5881,346,6.43,True,419,77,0.46,True

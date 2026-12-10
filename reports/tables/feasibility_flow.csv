@@ -1,0 +1,11 @@
+step,cases
+1 have MAP and SpO2 tracks,3724
+2 pass clinical filters,3680
+3 sampled for pilot,600
+4 passed signal coverage,543
+5 produced at least one window,543
+x anesthesia too short,3
+x low MAP/SpO2 coverage,4
+x no usable MAP/SpO2 overlap,42
+x not adult,41
+x usable phase too short,11

@@ -1,0 +1,20 @@
+# Patient data and local caches must never be committed.
+data/raw/
+data/processed/
+cache/
+*.parquet
+*.pkl
+*.joblib
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local experiment outputs
+models/
+reports/generated/
+splits/*.txt
+.env

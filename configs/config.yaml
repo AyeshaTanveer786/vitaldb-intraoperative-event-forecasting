@@ -1,0 +1,59 @@
+project:
+  name: vitaldb-intraoperative-event-forecasting
+  seed: 42
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  cache: cache/vitaldb
+
+dataset:
+  # Verify these exact track names against the live VitalDB inventory in Week 1.
+  tracks:
+    MAP: "Solar8000/ART_MBP"
+    SpO2: "Solar8000/PLETH_SPO2"
+    HR: "Solar8000/HR"
+  resample_seconds: 2
+  max_label_gap_seconds: 10
+  minimum_case_duration_seconds: 2700
+  adult_age_years: 18
+  minimum_case_signal_coverage: 0.70
+
+signals:
+  valid_ranges:
+    MAP: [20, 200]
+    SpO2: [50, 100]
+    HR: [20, 250]
+  feature_reference_thresholds:
+    MAP: 70
+    SpO2: 94
+
+windows:
+  input_seconds: 300
+  outcome_seconds: 300
+  stride_seconds: 60
+  eligible_phase_start_offset_seconds: 600
+  eligible_phase_end_offset_seconds: 600
+  minimum_window_coverage: 0.80
+  new_onset_lookback_seconds: 60
+
+labels:
+  hypotension:
+    signal: MAP
+    threshold: 65
+    comparison: less_than
+    minimum_duration_seconds: 60
+  desaturation:
+    signal: SpO2
+    threshold: 90
+    comparison: less_than
+    minimum_duration_seconds: 30
+
+features:
+  # Only metadata known before the prediction time may be included.
+  static_allowlist: [age, sex, bmi, asa_class, emergency, surgery_type, anesthesia_type]
+
+splits:
+  train_fraction: 0.70
+  validation_fraction: 0.15
+  test_fraction: 0.15
