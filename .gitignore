@@ -18,3 +18,7 @@ models/
 reports/generated/
 splits/*.txt
 .env
+*.egg-info/
+models/
+data/
+reports/clinician_feedback_log.csv

@@ -1,0 +1,7 @@
+design,split,cases,windows,hypo_pos_windows,hypo_pos_cases,hypo_rate_%,desat_pos_windows,desat_pos_cases,desat_rate_%
+A,train,2253,399432,40306,1423,10.091,1056,128,0.264
+A,validation,482,89131,9410,302,10.557,449,23,0.504
+A,test,477,89858,10106,310,11.247,110,19,0.122
+B,train,2253,364643,15301,1377,4.196,657,123,0.18
+B,validation,482,80894,3422,298,4.23,174,23,0.215
+B,test,477,81165,3596,302,4.43,71,17,0.087

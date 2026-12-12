@@ -1,0 +1,9 @@
+target,outcome_bucket,MAP_last_count,MAP_last_mean,MAP_min_count,MAP_min_mean,MAP_slope_count,MAP_slope_mean,HR_last_count,HR_last_mean,SpO2_last_count,SpO2_last_mean,SpO2_min_count,SpO2_min_mean,static_age_count,static_age_mean
+hypotension,FN (Missed Event),711,81.961,711,70.242,711,0.003,711,73.414,711,99.551,711,98.744,711,60.3
+hypotension,FP (False Alarm),14476,73.113,14476,62.738,14476,-0.007,14466,73.808,14476,99.553,14476,98.875,14476,61.712
+hypotension,TN,63093,87.855,63093,77.867,63093,0.005,63058,71.77,63093,99.625,63093,99.022,63093,58.643
+hypotension,TP (Caught Event),2885,73.066,2885,60.89,2885,-0.009,2882,75.063,2885,99.541,2885,98.751,2885,61.386
+desaturation,FN (Missed Event),21,79.095,21,69.762,21,0.013,21,73.619,21,99.286,21,97.667,21,62.19
+desaturation,FP (False Alarm),4187,84.213,4187,70.295,4187,0.009,4172,77.623,4187,98.197,4187,93.378,4187,62.922
+desaturation,TN,76907,84.677,76907,74.733,76907,0.002,76874,71.965,76907,99.688,76907,99.296,76907,59.099
+desaturation,TP (Caught Event),50,79.82,50,68.04,50,0.006,50,84.56,50,95.38,50,88.64,50,67.58

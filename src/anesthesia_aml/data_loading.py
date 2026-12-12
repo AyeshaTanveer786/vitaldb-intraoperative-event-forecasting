@@ -75,8 +75,8 @@ class VitalDBLoader:
             timestamps = (
                 np.arange(len(values), dtype=float)
                 * float(self.config["dataset"]["resample_seconds"])
-            )
-
+            )  
+           
         # VitalDB's loader returns uniformly sampled rows; make their relative
         # timestamps explicit so downstream windows cannot mistake row numbers
         # for seconds when the requested interval is greater than one second.

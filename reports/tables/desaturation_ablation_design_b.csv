@@ -1,0 +1,5 @@
+ablation,n_features,pr_auc,roc_auc
+full_features,34,0.0687,0.8814
+no_static_features,27,0.0592,0.8964
+no_spo2_std,33,0.0543,0.8751
+no_static_and_no_spo2_std,26,0.0532,0.8957

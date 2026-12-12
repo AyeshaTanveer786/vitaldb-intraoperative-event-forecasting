@@ -63,21 +63,36 @@ def _signal_features(
 
 
 def _is_ongoing(
-    signals: pd.DataFrame,
+    lookback_slice: pd.DataFrame,
     label_config: dict[str, Any],
     prediction_time_s: float,
     lookback_seconds: int,
     interval_seconds: int,
 ) -> bool:
-    return event_in_interval(
-        signals,
-        signal=label_config["signal"],
+    """Return True if an event is already occurring or just started at prediction_time_s."""
+    signal = label_config["signal"]
+    threshold = float(label_config["threshold"])
+
+    # 1. Check if a sustained event already occurred during the lookback window
+    sustained = event_in_interval(
+        lookback_slice,
+        signal=signal,
         start_s=prediction_time_s - lookback_seconds,
         end_s=prediction_time_s,
-        threshold=float(label_config["threshold"]),
+        threshold=threshold,
         minimum_duration_seconds=int(label_config["minimum_duration_seconds"]),
         interval_seconds=interval_seconds,
     )
+    if sustained:
+        return True
+
+    # 2. Strict new-onset check: exclude if the final observed sample is already below threshold
+    values = lookback_slice[signal].to_numpy(dtype=float, na_value=np.nan)
+    valid = values[np.isfinite(values)]
+    if valid.size > 0 and valid[-1] < threshold:
+        return True
+
+    return False
 
 
 def build_case_windows(
@@ -106,6 +121,7 @@ def build_case_windows(
     input_seconds = int(window_cfg["input_seconds"])
     outcome_seconds = int(window_cfg["outcome_seconds"])
     stride = int(window_cfg["stride_seconds"])
+    lookback_seconds = int(window_cfg["new_onset_lookback_seconds"])
     expected_input = input_seconds // step
     expected_outcome = outcome_seconds // step
     if input_seconds % step or outcome_seconds % step:
@@ -131,6 +147,9 @@ def build_case_windows(
         for key, value in (static_features or {}).items()
         if key in allowed_static
     }
+
+    timestamps = signals["timestamp_s"].to_numpy(dtype=float)
+    min_cov = float(window_cfg["minimum_window_coverage"])
     records: list[dict[str, Any]] = []
 
     for prediction_time in np.arange(
@@ -138,30 +157,40 @@ def build_case_windows(
     ):
         input_start = prediction_time - input_seconds
         outcome_end = prediction_time + outcome_seconds
-        input_window = signals.loc[
-            (signals["timestamp_s"] >= input_start)
-            & (signals["timestamp_s"] < prediction_time)
-        ]
-        outcome_window = signals.loc[
-            (signals["timestamp_s"] >= prediction_time)
-            & (signals["timestamp_s"] < outcome_end)
-        ]
-        coverage_signals = ("MAP", "SpO2")
+
+        idx_in_start = int(np.searchsorted(timestamps, input_start, side="left"))
+        idx_pred = int(np.searchsorted(timestamps, prediction_time, side="left"))
+        idx_out_end = int(np.searchsorted(timestamps, outcome_end, side="left"))
+
+        input_window = signals.iloc[idx_in_start:idx_pred]
+        outcome_window = signals.iloc[idx_pred:idx_out_end]
+
         coverage = [
             coverage_fraction(window[signal], expected)
             for window, expected in (
                 (input_window, expected_input),
                 (outcome_window, expected_outcome),
             )
-            for signal in coverage_signals
+            for signal in ("MAP", "SpO2")
         ]
-        if min(coverage) < float(window_cfg["minimum_window_coverage"]):
+        if min(coverage) < min_cov:
             continue
+
+        if design == "B":
+            idx_lb_start = int(
+                np.searchsorted(timestamps, prediction_time - lookback_seconds, side="left")
+            )
+            lookback_slice = signals.iloc[idx_lb_start:idx_pred]
+            if any(
+                _is_ongoing(lookback_slice, spec, prediction_time, lookback_seconds, step)
+                for spec in label_cfg.values()
+            ):
+                continue
 
         labels = {
             target: int(
                 event_in_interval(
-                    signals,
+                    outcome_window,
                     signal=spec["signal"],
                     start_s=prediction_time,
                     end_s=outcome_end,
@@ -172,17 +201,6 @@ def build_case_windows(
             )
             for target, spec in label_cfg.items()
         }
-        if design == "B" and any(
-            _is_ongoing(
-                signals,
-                spec,
-                prediction_time,
-                int(window_cfg["new_onset_lookback_seconds"]),
-                step,
-            )
-            for spec in label_cfg.values()
-        ):
-            continue
 
         record: dict[str, Any] = {
             "case_id": str(case_id),
