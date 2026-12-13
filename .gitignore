@@ -22,3 +22,5 @@ splits/*.txt
 models/
 data/
 reports/clinician_feedback_log.csv
+
+.agents/
